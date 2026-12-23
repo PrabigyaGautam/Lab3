@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html>
+<body>
+
+  <form id="regForm">
+    <div>
+      <label>Full Name:</label>
+      <input type="text" id="name">
+      <span id="nameErr" style="color: red;"></span>
+    </div>
+
+    <div>
+      <label>Email:</label>
+      <input type="text" id="email">
+      <span id="emailErr" style="color: red;"></span>
+    </div>
+
+    <div>
+      <label>Password:</label>
+      <input type="password" id="password">
+      <span id="passErr" style="color: red;"></span>
+    </div>
+
+    <div>
+      <label>Confirm Password:</label>
+      <input type="password" id="confirmPassword">
+      <span id="confirmErr" style="color: red;"></span>
+    </div>
+
+    <div>
+      <label>Age:</label>
+      <input type="number" id="age">
+      <span id="ageErr" style="color: red;"></span>
+    </div>
+
+    <div>
+      <input type="checkbox" id="terms">
+      <label for="terms">I agree to terms & conditions</label>
+      <span id="termsErr" style="color: red;"></span>
+    </div>
+
+    <button type="submit">Submit</button>
+    <p id="userErr" style="color: red;"></p>
+    <button type="button" id="clearBtn" style="display: none;">Clear All Users</button>
+  </form>
+
+  <h3>Registered Users</h3>
+  <table border="1" cellpadding="5" id="usersTable">
+    <thead>
+      <tr>
+        <th>S.N.</th>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Age</th>
+      </tr>
+    </thead>
+    <tbody id="usersBody"></tbody>
+  </table>
+
+  <script>
+    function getUsers() {
+      return JSON.parse(localStorage.getItem('users')) || [];
+    }
+
+    function displayUsers() {
+      let users = getUsers();
+      let tbody = document.getElementById('usersBody');
+      tbody.innerHTML = '';
+
+      users.forEach((user, index) => {
+        let row = `<tr>
+          <td>${index + 1}</td>
+          <td>${user.name}</td>
+          <td>${user.email}</td>
+          <td>${user.age}</td>
+        </tr>`;
+        tbody.innerHTML += row;
+      });
+    }
+
+    // Load users on page load
+    displayUsers();
+
+    document.getElementById('regForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      let name = document.getElementById('name').value.trim();
+      let email = document.getElementById('email').value.trim();
+      let pass = document.getElementById('password').value;
+      let confirm = document.getElementById('confirmPassword').value;
+      let age = document.getElementById('age').value;
+      let terms = document.getElementById('terms').checked;
+
+      // Clear previous errors
+      document.getElementById('nameErr').textContent = '';
+      document.getElementById('emailErr').textContent = '';
+      document.getElementById('passErr').textContent = '';
+      document.getElementById('confirmErr').textContent = '';
+      document.getElementById('ageErr').textContent = '';
+      document.getElementById('termsErr').textContent = '';
+      document.getElementById('userErr').textContent = '';
+      document.getElementById('clearBtn').style.display = 'none';
+
+      let isValid = true;
+
+      if (name.length < 3) {
+        document.getElementById('nameErr').textContent = 'Name must be at least 3 characters.';
+        isValid = false;
+      }
+
+      let atPos = email.indexOf('@');
+      let dotPos = email.lastIndexOf('.');
+      if (email === '' || atPos < 1 || dotPos < atPos + 2 || dotPos === email.length - 1) {
+        document.getElementById('emailErr').textContent = 'Please enter a valid email.';
+        isValid = false;
+      }
+
+      if (pass.length < 6) {
+        document.getElementById('passErr').textContent = 'Password must be at least 6 characters.';
+        isValid = false;
+      }
+
+      if (confirm === '' || confirm !== pass) {
+        document.getElementById('confirmErr').textContent = 'Passwords do not match.';
+        isValid = false;
+      }
+
+      if (age === '' || Number(age) < 18) {
+        document.getElementById('ageErr').textContent = 'Age must be 18 or above.';
+        isValid = false;
+      }
+
+      if (!terms) {
+        document.getElementById('termsErr').textContent = 'You must agree to the terms & conditions.';
+        isValid = false;
+      }
+
+      if (!isValid) return;
+
+      // Check localStorage for existing user
+      let users = getUsers();
+      let exists = users.some(u => u.email.toLowerCase() === email.toLowerCase());
+
+      if (exists) {
+        document.getElementById('userErr').textContent = 'User already registered.';
+        document.getElementById('clearBtn').style.display = 'inline-block';
+        return;
+      }
+
+      // Save new user (without password)
+      let newUser = { name, email, age };
+      users.push(newUser);
+      localStorage.setItem('users', JSON.stringify(users));
+
+      alert('Registration successful!');
+      displayUsers();
+      document.getElementById('regForm').reset();
+    });
+
+    document.getElementById('clearBtn').addEventListener('click', function() {
+      localStorage.removeItem('users');
+      displayUsers();
+      document.getElementById('userErr').textContent = '';
+      this.style.display = 'none';
+    });
+  </script>
+
+</body>
+</html>

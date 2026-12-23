@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<body>
+
+  <input type="text" id="num1" placeholder="Number 1">
+  <input type="text" id="num2" placeholder="Number 2">
+
+  <button onclick="calc('add')">Add</button>
+  <button onclick="calc('sub')">Subtract</button>
+  <button onclick="calc('mul')">Multiply</button>
+  <button onclick="calc('div')">Divide</button>
+
+  <p id="result"></p>
+
+  <script>
+    function calc(op) {
+      let a = document.getElementById('num1').value.trim();
+      let b = document.getElementById('num2').value.trim();
+      let res = document.getElementById('result');
+
+      if (a === '' || b === '') {
+        res.textContent = 'Error: One or more Inputs left empty';
+        return;
+      }
+
+      a = Number(a);
+      b = Number(b);
+
+      if (isNaN(a) || isNaN(b)) {
+        res.textContent = "Error: From what I last checked you can't really Add, Substract, Multiply or Divide Characters!!";
+        return;
+      }
+
+      if (op === 'add') res.textContent = a + b;
+      if (op === 'sub') res.textContent = a - b;
+      if (op === 'mul') res.textContent = a * b;
+      if (op === 'div') res.textContent = b === 0 ? 'Error: Cannot divide by zero.' : a / b;
+    }
+  </script>
+
+</body>
+</html>

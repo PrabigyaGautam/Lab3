@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>SEC081BCT025</title>
+</head>
+<body>
+    <div class="Task">
+        <p id="displayText">Javascript hare</p>
+            <input type="text" id="newText" placeholder="Enter new text here">
+            <button type="button" onclick="changeText()">Change Text</button>
+            <button type="button" onclick="changeColor()">Change Color</button>
+    </div>
+    <script>
+        const paragraph = document.getElementById("displayText");
+        let isRed = false;
+        function changeText() {
+            const newText = document.getElementById("newText").value;
+            if (newText.trim() !== "") {
+                paragraph.textContent = newText;
+            }
+        }
+        function changeColor() {
+            if (isRed) {
+                paragraph.style.color = "black";
+                isRed = false;
+            } else {
+                paragraph.style.color = "red";
+                isRed = true;
+            }
+        }
+    </script>
+
+</body>
+</html>
